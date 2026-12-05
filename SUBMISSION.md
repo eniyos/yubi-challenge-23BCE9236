@@ -6,7 +6,7 @@ Candidate Name: SABARISH SANDILYAN
 
 Institution & Roll Identifier: VIT | 23BCE9236
 
-GitHub Repository Link: [URL]
+GitHub Repository Link: https://github.com/eniyos/yubi-challenge-23BCE9236
 
 Target Commit Hash: [SHA]
 
