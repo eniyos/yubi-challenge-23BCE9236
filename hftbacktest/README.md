@@ -25,9 +25,13 @@ feed data. You can also run the live bot using the same algo code.
 
 ### Installation
 
+**Installation from crates.io**
+
+    hftbacktest = { package = "sabuhft", version = "0.9.4" }
+
 **Installation of the up-to-date development version from the sources**
 
-    hftbacktest = { git = "https://github.com/sabari/sabuhft.git" }
+    hftbacktest = { package = "sabuhft", git = "https://github.com/eniyos/sabuhft.git" }
 
 ### Data Format
 
@@ -38,16 +42,16 @@ part of [Data Preparation](https://sabuhft.readthedocs.io/en/latest/tutorials/Da
 
 [high-frequency gridtrading](https://github.com/sabari/sabuhft/blob/master/hftbacktest/examples/gridtrading.ipynb): The complete process of backtesting Binance Futures using a high-frequency grid trading strategy implemented in Rust.
 
-Please see [examples](https://github.com/sabari/sabuhft/tree/master/hftbacktest/examples).
+Please see [examples](https://github.com/eniyos/sabuhft/tree/main/hftbacktest/examples).
 
 ## Documentation
 
 For general information, please see [document here](https://sabuhft.readthedocs.io/).  
-For the Rust implementation, please see [the crate source](https://github.com/sabari/sabuhft/tree/master/hftbacktest/src).
+For the Rust implementation, please see [the crate source](https://github.com/eniyos/sabuhft/tree/main/hftbacktest/src).
 
 ## Roadmap
 
-Please see the [roadmap](https://github.com/sabari/sabuhft/blob/master/ROADMAP.md).
+Please see the [roadmap](https://github.com/eniyos/sabuhft/blob/main/ROADMAP.md).
 
 ## Contributing
 
@@ -56,4 +60,4 @@ idea for an enhancement or a bug fix, please open an issue or discussion on GitH
 
 The following items are examples of contributions you can make to this project:
 
-Please see the [roadmap](https://github.com/sabari/sabuhft/blob/master/ROADMAP.md).
+Please see the [roadmap](https://github.com/eniyos/sabuhft/blob/main/ROADMAP.md).

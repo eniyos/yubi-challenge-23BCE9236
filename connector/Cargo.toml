@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 authors = ["sabari"]
 license = "MIT"
-repository = "https://github.com/sabari/sabuhft"
+repository = "https://github.com/eniyos/sabuhft"
 description = "sabuHFT live trading connector"
 
 [features]
@@ -14,7 +14,7 @@ binancespot = []
 bybit = []
 
 [dependencies]
-hftbacktest = { path = "../hftbacktest" }
+hftbacktest = { package = "sabuhft", path = "../hftbacktest" }
 tracing = "0.1.43"
 anyhow = "1.0.100"
 thiserror = "2.0.17"
