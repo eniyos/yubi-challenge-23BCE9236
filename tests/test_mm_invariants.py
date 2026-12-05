@@ -1,9 +1,10 @@
+import time
 import unittest
 from pathlib import Path
 
 from mm.sim import run
-from mm.strategy import Fill, MarketMaker, NaiveQuoter
-from mm.tape import Step, load
+from mm.strategy import TOX_CAP_TICKS, Fill, MarketMaker, NaiveQuoter
+from mm.tape import Step, generate, load
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,6 +21,46 @@ class InvariantTests(unittest.TestCase):
         self.assertGreater(agent.buy_tox, 0.0)
         self.assertEqual(agent.sell_tox, 0.0)
         self.assertLess(agent.markouts[-1], 0.0)
+        self.assertLessEqual(agent.buy_tox, TOX_CAP_TICKS)
+
+    def test_toxicity_cap_is_the_same_number_of_ticks_at_any_price(self) -> None:
+        spreads = []
+        for mid, tick, nxt in ((100.0, 0.01, 99.0), (100_000.0, 10.0, 99_000.0)):
+            agent = MarketMaker()
+            calm = agent.quote(mid, tick)
+            agent.on_fill(Fill("0-buy", "buy", calm.bid, 1.0, 0))
+            toxic = agent.quote(nxt, tick)
+            self.assertEqual(agent.buy_tox, TOX_CAP_TICKS)
+            self.assertEqual(agent.sell_tox, 0.0)
+            spreads.append(toxic.spread / tick)
+        self.assertAlmostEqual(spreads[0], spreads[1], places=6)
+
+    def test_unseen_seeds_keep_the_cap_and_cut_inventory(self) -> None:
+        better_equity = 0
+        better_inventory = 0
+        for seed in range(1, 31):
+            tick, steps = generate(n=800, seed=seed)
+            agent = MarketMaker()
+            naive = NaiveQuoter()
+            agent_run = run(agent, steps, tick)
+            naive_run = run(naive, steps, tick)
+            self.assertLessEqual(agent.buy_tox, TOX_CAP_TICKS)
+            self.assertLessEqual(agent.sell_tox, TOX_CAP_TICKS)
+            self.assertLessEqual(agent_run.mean_abs_inventory(), agent.q_max + 1e-9)
+            if agent_run.terminal_equity > naive_run.terminal_equity:
+                better_equity += 1
+            if agent_run.mean_abs_inventory() < naive_run.mean_abs_inventory():
+                better_inventory += 1
+        self.assertGreaterEqual(better_equity, 20)
+        self.assertGreaterEqual(better_inventory, 28)
+
+    def test_replay_throughput(self) -> None:
+        tick, steps = generate(n=20_000, seed=11)
+        started = time.perf_counter()
+        run(MarketMaker(), steps, tick)
+        elapsed = time.perf_counter() - started
+        self.assertLess(elapsed, 2.0)
+        self.assertGreater(len(steps) / elapsed, 10_000.0)
 
     def test_sample_tape_holds_risk_and_accounting_invariants(self) -> None:
         tick, steps = load(TAPE)

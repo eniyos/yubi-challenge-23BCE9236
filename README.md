@@ -26,11 +26,11 @@ The image runs the same tape. Tests execute during `docker build`.
 
 ```
 reservation = mid - inventory * gamma * tick
-bid = reservation - tick - buy_toxicity
-ask = reservation + tick + sell_toxicity
+bid = reservation - tick * (1 + buy_toxicity)
+ask = reservation + tick * (1 + sell_toxicity)
 ```
 
-`gamma` is 0.5. A buy that marks out below its price raises `buy_toxicity` by that loss and the bid drops. `sell_toxicity` is unchanged, so the ask stays tight and the long can be reduced. Both toxicities decay by 0.8 each step. Size is one lot, and the side that would push `|inventory|` past 8 is pulled.
+`gamma` is 0.5. Toxicity is in ticks and is capped at 8, so a large price jump widens that side by at most 8 ticks. A buy that marks out below its price raises only `buy_toxicity`, so the bid drops and the ask stays tight enough to reduce the long. Both toxicities decay by 0.8 each step. Size is one lot, and the side that would push `|inventory|` past 8 is pulled.
 
 ## Flow
 

@@ -1,13 +1,17 @@
 """Inventory-skewed quoter that widens after adverse selection.
 
 Quotes use only the current mid and fills already received. The next mid is
-never an input. Toxicity is the decayed sum of unfavorable markouts.
+never an input. Toxicity is a decayed sum of unfavorable markouts, measured
+in ticks and capped so one jump cannot pull the quote off the book.
 """
 
 from __future__ import annotations
 
 import math
 from dataclasses import dataclass
+
+# Extra width, in ticks, allowed on one side after adverse selection.
+TOX_CAP_TICKS = 8.0
 
 
 @dataclass(frozen=True)
@@ -35,12 +39,13 @@ class MarketMaker:
     """Reservation price plus side-specific adverse-selection widen.
 
     reservation = mid - inventory * gamma * tick
-    bid = reservation - tick - buy_toxicity
-    ask = reservation + tick + sell_toxicity
+    bid = reservation - tick * (1 + buy_toxicity)
+    ask = reservation + tick * (1 + sell_toxicity)
 
-    buy_toxicity rises only after a buy fill marks out against us, and then
-    decays. The ask stays tight so inventory can be reduced. Size on a side
-    is zero once that side would push |inventory| past q_max.
+    buy_toxicity and sell_toxicity are in ticks, capped at 8. A losing buy
+    raises only buy-side toxicity, so the bid drops and the ask stays tight.
+    Toxicity decays 20% per step. Size on a side is zero once that side would
+    push |inventory| past q_max.
     """
 
     def __init__(
@@ -80,11 +85,13 @@ class MarketMaker:
             raise ValueError("tick must be positive")
         if not math.isfinite(mid):
             raise ValueError("mid must be finite")
-        self._observe(mid)
+        self._observe(mid, tick)
 
         reservation = mid - self.inventory * self.gamma * tick
-        bid = math.floor((reservation - tick - self.buy_tox) / tick) * tick
-        ask = math.ceil((reservation + tick + self.sell_tox) / tick) * tick
+        widen_bid = tick * (1.0 + self.buy_tox)
+        widen_ask = tick * (1.0 + self.sell_tox)
+        bid = math.floor((reservation - widen_bid) / tick) * tick
+        ask = math.ceil((reservation + widen_ask) / tick) * tick
         if bid >= ask:
             bid = math.floor(mid / tick) * tick - tick
             ask = bid + 2.0 * tick
@@ -98,7 +105,7 @@ class MarketMaker:
             min(self.size, room_sell),
         )
 
-    def _observe(self, mid: float) -> None:
+    def _observe(self, mid: float, tick: float) -> None:
         self.buy_tox *= self.tox_decay
         self.sell_tox *= self.tox_decay
         if self.last_mid is not None:
@@ -108,11 +115,11 @@ class MarketMaker:
                 sign = 1.0 if fill.side == "buy" else -1.0
                 markout = sign * (mid - fill.price)
                 self.markouts.append(markout)
-                adverse = max(0.0, -markout)
+                adverse_ticks = max(0.0, -markout) / tick
                 if fill.side == "buy":
-                    self.buy_tox += adverse
+                    self.buy_tox = min(TOX_CAP_TICKS, self.buy_tox + adverse_ticks)
                 else:
-                    self.sell_tox += adverse
+                    self.sell_tox = min(TOX_CAP_TICKS, self.sell_tox + adverse_ticks)
             self._unmarked.clear()
         self.last_mid = mid
 
@@ -152,7 +159,7 @@ class NaiveQuoter(MarketMaker):
             raise ValueError("tick must be positive")
         if not math.isfinite(mid):
             raise ValueError("mid must be finite")
-        self._observe(mid)
+        self._observe(mid, tick)
         bid = math.floor(mid / tick) * tick - tick
         ask = math.ceil(mid / tick) * tick + tick
         if bid >= ask:
