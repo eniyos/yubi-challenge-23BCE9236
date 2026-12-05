@@ -87,3 +87,15 @@ required-features = ["live"]
 [[example]]
 name = "logging_order_latency"
 required-features = ["live"]
+
+[[test]]
+name = "unit_event_flags"
+path = "../../tests/unit_event_flags.rs"
+
+[[test]]
+name = "edge_depth_and_models"
+path = "../../tests/edge_depth_and_models.rs"
+
+[[test]]
+name = "invariant_timeline"
+path = "../../tests/invariant_timeline.rs"

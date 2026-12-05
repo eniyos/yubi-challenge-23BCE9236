@@ -9,7 +9,6 @@ __pycache__
 venv
 .venv
 docs/_build
-**/Cargo.lock
 **/target
 **/tmp_*
 **/*.so

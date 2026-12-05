@@ -1,11 +1,12 @@
 [workspace]
 resolver = "2"
 members = [
-  "hftbacktest",
-  "hftbacktest-derive",
-  "py-hftbacktest",
-  "collector"
-, "connector"]
+  "src/hftbacktest",
+  "src/hftbacktest-derive",
+  "src/py-hftbacktest",
+  "src/collector",
+  "src/connector",
+]
 
 [profile.dev]
 opt-level = 0

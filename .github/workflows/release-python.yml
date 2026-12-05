@@ -47,7 +47,7 @@ jobs:
         with:
           target: ${{ matrix.platform.target }}
           rust-toolchain: ${{ env.RUST_VERSION }}
-          args: --manifest-path=py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
+          args: --manifest-path=src/py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
           manylinux: 2_28
           before-script-linux: |
             case "${{ matrix.platform.target }}" in
@@ -85,7 +85,7 @@ jobs:
         with:
           target: ${{ matrix.platform.target }}
           rust-toolchain: ${{ env.RUST_VERSION }}
-          args: --manifest-path=py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
+          args: --manifest-path=src/py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
           manylinux: musllinux_1_2
           before-script-linux: |
             case "${{ matrix.platform.target }}" in
@@ -123,7 +123,7 @@ jobs:
         with:
           target: ${{ matrix.platform.target }}
           rust-toolchain: ${{ env.RUST_VERSION }}
-          args: --manifest-path=py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
+          args: --manifest-path=src/py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
           sccache: 'true'
       - name: Upload wheels
         uses: actions/upload-artifact@v4
@@ -155,7 +155,7 @@ jobs:
         with:
           target: ${{ matrix.platform.target }}
           rust-toolchain: ${{ env.RUST_VERSION }}
-          args: --manifest-path=py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
+          args: --manifest-path=src/py-hftbacktest/Cargo.toml --release --out dist --find-interpreter
           sccache: 'true'
       - name: Upload wheels
         uses: actions/upload-artifact@v4
@@ -173,7 +173,7 @@ jobs:
         uses: PyO3/maturin-action@v1
         with:
           command: sdist
-          args: --manifest-path=py-hftbacktest/Cargo.toml --out dist
+          args: --manifest-path=src/py-hftbacktest/Cargo.toml --out dist
       - name: Upload sdist
         uses: actions/upload-artifact@v4
         with:
